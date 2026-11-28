@@ -156,12 +156,18 @@ def fetch_nftoken(sess: requests.Session) -> str | None:
         sess.headers.clear()
         sess.headers.update(original)
 
-        if r.status_code == 200:
-            data = r.json()
-            return data.get("value", {}).get("account", {}).get("token")
-        return None
-    except Exception:
-        return None
+             if r.status_code == 200:
+         data = r.json()
+         token = data.get("value", {}).get("account", {}).get("token")
+         if not token:
+             print(f"❌ Response JSON missing token: {data}")
+         return token
+     else:
+         print(f"❌ Netflix API Error {r.status_code}: {r.text}")
+         return None
+ except Exception as e:
+     print(f"❌ Request Failed: {e}")
+     return None
 
 
 # ══════════════════════════════════════════════════════════════
