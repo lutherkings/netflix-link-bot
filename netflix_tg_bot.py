@@ -156,7 +156,7 @@ def fetch_nftoken(sess: requests.Session) -> str | None:
         sess.headers.clear()
         sess.headers.update(original)
 
-             if r.status_code == 200:
+             r = sess.get(...)
          data = r.json()
          token = data.get("value", {}).get("account", {}).get("token")
          if not token:
