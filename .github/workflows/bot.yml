@@ -30,7 +30,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           while true; do
-            python netflix_tg_bot.py
+            python -u netflix_tg_bot.py
             echo "Bot crashed or was terminated. Restarting in 5 seconds..."
             sleep 5
           done
