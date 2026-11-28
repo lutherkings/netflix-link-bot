@@ -17,6 +17,9 @@ from telegram.ext import (
     ContextTypes,
 )
 
+# Load Proxy from Environment Variable
+PROXY_URL = os.getenv("PROXY_URL")
+
 # ══════════════════════════════════════════════════════════════
 # 1. COOKIE PARSERS
 # ══════════════════════════════════════════════════════════════
@@ -99,6 +102,14 @@ def build_session(cookies: list[dict]) -> requests.Session:
             "Chrome/124.0.0.0 Safari/537.36"
         )
     })
+    
+    # Apply the proxy to the session if it exists
+    if PROXY_URL:
+        sess.proxies.update({
+            "http": PROXY_URL,
+            "https": PROXY_URL
+        })
+
     for c in cookies:
         sess.cookies.set(
             c.get("name"),
@@ -115,7 +126,8 @@ def is_cookie_valid(sess: requests.Session) -> bool:
         if "/login" in r.url.lower():
             return False
         return any(k in r.text.lower() for k in ["account", "membership", "profile"])
-    except Exception:
+    except Exception as e:
+        print(f"❌ Validation Request Failed: {e}")
         return False
 
 
@@ -276,5 +288,5 @@ if __name__ == "__main__":
     app.add_handler(MessageHandler(filters.Document.ALL, handle_document))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
 
-    print("🤖 Bot is running... Press Ctrl+C to stop.")
+    print(f"🤖 Bot is running... (Proxy loaded: {bool(PROXY_URL)})")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
